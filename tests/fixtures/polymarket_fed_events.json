@@ -1,0 +1,148 @@
+[
+ {
+  "id": "fed-decision-in-december-synthetic",
+  "slug": "fed-decision-in-december-synthetic",
+  "title": "Fed Decision in December?",
+  "description": "This market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's December 2026 meeting.",
+  "active": true,
+  "closed": false,
+  "markets": [
+   {
+    "id": "fed-decision-in-december-synthetic-0",
+    "conditionId": "0xsynthetictic0",
+    "groupItemTitle": "50+ bps decrease",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "clobTokenIds": "[\"900034\", \"8000\"]",
+    "bestBid": 0.001,
+    "bestAsk": 0.002,
+    "lastTradePrice": 0.002,
+    "volumeNum": 1000.0,
+    "closed": false
+   },
+   {
+    "id": "fed-decision-in-december-synthetic-1",
+    "conditionId": "0xsynthetictic1",
+    "groupItemTitle": "25 bps decrease",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "clobTokenIds": "[\"900134\", \"8001\"]",
+    "bestBid": 0.003,
+    "bestAsk": 0.004,
+    "lastTradePrice": 0.004,
+    "volumeNum": 1000.0,
+    "closed": false
+   },
+   {
+    "id": "fed-decision-in-december-synthetic-2",
+    "conditionId": "0xsynthetictic2",
+    "groupItemTitle": "No change",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "clobTokenIds": "[\"900234\", \"8002\"]",
+    "bestBid": 0.014,
+    "bestAsk": 0.015,
+    "lastTradePrice": 0.015,
+    "volumeNum": 1000.0,
+    "closed": false
+   },
+   {
+    "id": "fed-decision-in-december-synthetic-3",
+    "conditionId": "0xsynthetictic3",
+    "groupItemTitle": "25 bps increase",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "clobTokenIds": "[\"900334\", \"8003\"]",
+    "bestBid": 0.97,
+    "bestAsk": 0.971,
+    "lastTradePrice": 0.97,
+    "volumeNum": 1000.0,
+    "closed": false
+   },
+   {
+    "id": "fed-decision-in-december-synthetic-4",
+    "conditionId": "0xsynthetictic4",
+    "groupItemTitle": "50+ bps increase",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "clobTokenIds": "[\"900434\", \"8004\"]",
+    "bestBid": 0.009,
+    "bestAsk": 0.01,
+    "lastTradePrice": 0.01,
+    "volumeNum": 1000.0,
+    "closed": false
+   }
+  ]
+ },
+ {
+  "id": "fed-decision-in-january-synthetic",
+  "slug": "fed-decision-in-january-synthetic",
+  "title": "Fed Decision in January?",
+  "description": "This market will resolve to the amount of basis points the upper bound of the target federal funds rate is changed by versus the level it was prior to the Federal Reserve's January 2027 meeting.",
+  "active": true,
+  "closed": false,
+  "markets": [
+   {
+    "id": "fed-decision-in-january-synthetic-0",
+    "conditionId": "0xsynthetictic0",
+    "groupItemTitle": "50+ bps decrease",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "clobTokenIds": "[\"900033\", \"8000\"]",
+    "bestBid": 0.009,
+    "bestAsk": 0.01,
+    "lastTradePrice": 0.009,
+    "volumeNum": 1000.0,
+    "closed": false
+   },
+   {
+    "id": "fed-decision-in-january-synthetic-1",
+    "conditionId": "0xsynthetictic1",
+    "groupItemTitle": "25 bps decrease",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "clobTokenIds": "[\"900133\", \"8001\"]",
+    "bestBid": 0.014,
+    "bestAsk": 0.016,
+    "lastTradePrice": 0.016,
+    "volumeNum": 1000.0,
+    "closed": false
+   },
+   {
+    "id": "fed-decision-in-january-synthetic-2",
+    "conditionId": "0xsynthetictic2",
+    "groupItemTitle": "No change",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "clobTokenIds": "[\"900233\", \"8002\"]",
+    "bestBid": 0.4,
+    "bestAsk": 0.41,
+    "lastTradePrice": 0.4,
+    "volumeNum": 1000.0,
+    "closed": false
+   },
+   {
+    "id": "fed-decision-in-january-synthetic-3",
+    "conditionId": "0xsynthetictic3",
+    "groupItemTitle": "25 bps increase",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "clobTokenIds": "[\"900333\", \"8003\"]",
+    "bestBid": 0.53,
+    "bestAsk": 0.54,
+    "lastTradePrice": 0.54,
+    "volumeNum": 1000.0,
+    "closed": false
+   },
+   {
+    "id": "fed-decision-in-january-synthetic-4",
+    "conditionId": "0xsynthetictic4",
+    "groupItemTitle": "50+ bps increase",
+    "outcomes": "[\"Yes\", \"No\"]",
+    "clobTokenIds": "[\"900433\", \"8004\"]",
+    "bestBid": null,
+    "bestAsk": null,
+    "lastTradePrice": 0.014,
+    "volumeNum": 1000.0,
+    "closed": false
+   }
+  ]
+ },
+ {
+  "slug": "how-many-dissent-synthetic",
+  "title": "How many dissent at the December Fed meeting?",
+  "description": "",
+  "markets": []
+ }
+]

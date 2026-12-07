@@ -1,0 +1,60 @@
+# Every URL / ticker / tunable used by the fetchers lives here.
+# Free, public, read-only endpoints only. No authenticated trading endpoints, ever.
+
+http:
+  user_agent: "rate-odds-tracker/0.1 (research; measurement only)"
+  timeout_s: 30
+  max_retries: 5
+  backoff_base_s: 1.0
+
+kalshi:
+  base_url: "https://external-api.kalshi.com/trade-api/v2"
+  fallback_base_url: "https://api.elections.kalshi.com/trade-api/v2"
+  max_requests_per_s: 5
+  series:
+    fed_decision: "KXFEDDECISION"   # per-meeting buckets (H0, C25, C26, H25, H26)
+    fed_ladder: "KXFED"             # upper bound "greater than T%" ladder
+  candle_period_minutes: 1440       # 1440 daily, 60 hourly
+
+polymarket:
+  gamma_url: "https://gamma-api.polymarket.com"
+  clob_url: "https://clob.polymarket.com"
+  max_requests_per_s: 10            # well inside Gamma 300/10s and CLOB 1000/10s
+  fed_search_query: "fed decision"
+  fed_event_title_regex: "^Fed Decision in [A-Za-z]+\\??$"
+  fed_meeting_regex: "prior to the Federal Reserve's ([A-Za-z]+ \\d{4}) meeting"
+  history_fidelity_minutes: 1440
+  history_chunk_days: 14            # long ranges can truncate: chunk explicitly
+
+rates:
+  zq:
+    # yfinance tickers: ZQ{MonthCode}{YY}.CBT
+    ticker_template: "ZQ{code}{yy}.CBT"
+    months_forward: 18
+  nyfed:
+    latest_url: "https://markets.newyorkfed.org/api/rates/all/latest.json"
+    effr_search_url: "https://markets.newyorkfed.org/api/rates/unsecured/effr/search.json"
+    spread_lookback_bd: 20
+  fred:
+    url: "https://api.stlouisfed.org/fred/series/observations"
+    api_key_env: "FRED_API_KEY"
+    series: ["DFEDTARU", "DFEDTARL", "EFFR", "DFF", "IORB", "SOFR"]
+  atlanta_mpt:
+    page_url: "https://www.atlantafed.org/research-and-data/data/market-probability-tracker"
+
+boe:  # Phase 2
+  ois_latest_zip: "https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/latest-yield-curve-data.zip"
+  ois_archive_zip: "https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/oisddata.zip"
+  iadb_csv: "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom={date_from}&Dateto=now&SeriesCodes=IUDBEDR,IUDSOIA&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N"
+
+method:
+  open_bucket_bp: 50            # value for open-ended buckets (">25 cut", "50+ bps"); sensitivity run uses 75
+  open_bucket_bp_sensitivity: 75
+  max_spread_for_mid: 0.10      # dollars; wider spreads fall back to last trade (flagged)
+  overround_ok: [0.95, 1.10]
+  late_month_min_days: 8        # FedWatch rule: M < 8 and next month has no meeting -> use next month's average
+
+paths:
+  data_dir: "data"
+  raw_dir: "data/raw"
+  db_path: "data/rate_odds.sqlite"

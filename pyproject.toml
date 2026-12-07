@@ -3,18 +3,24 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "rate-odds-tracker"
+name = "rate-odds"
 version = "0.1.0"
-description = "Rate odds tracker"
+description = "Measures the gap between prediction-market and rates-market odds of central-bank decisions"
 readme = "README.md"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+  "requests>=2.31",
+  "PyYAML>=6.0",
+  "pandas>=2.0",
+  "yfinance>=0.2.40",
+  "python-dotenv>=1.0",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
 
 [project.scripts]
-rate-odds-tracker = "rate_odds_tracker.cli:main"
+rate-odds = "rate_odds.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

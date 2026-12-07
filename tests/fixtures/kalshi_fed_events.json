@@ -1,0 +1,568 @@
+{
+ "decision": [
+  {
+   "event_ticker": "KXFEDDECISION-26DEC",
+   "series_ticker": "KXFEDDECISION",
+   "strike_date": "2026-12-09T19:00:00Z",
+   "title": "Fed decision?",
+   "mutually_exclusive": true,
+   "markets": [
+    {
+     "ticker": "KXFEDDECISION-26DEC-C26",
+     "event_ticker": "KXFEDDECISION-26DEC",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Cut": ">25"
+     },
+     "yes_sub_title": "Cut >25bps",
+     "subtitle": "Cut >25bps",
+     "rules_primary": "If the Federal Reserve does a Cut of >25bps on December 09, 2026, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.0000",
+     "yes_ask_dollars": "0.0100",
+     "last_price_dollars": "0.0100",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    },
+    {
+     "ticker": "KXFEDDECISION-26DEC-C25",
+     "event_ticker": "KXFEDDECISION-26DEC",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Cut": "25"
+     },
+     "yes_sub_title": "Cut 25bps",
+     "subtitle": "Cut 25bps",
+     "rules_primary": "If the Federal Reserve does a Cut of 25bps on December 09, 2026, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.0000",
+     "yes_ask_dollars": "0.0100",
+     "last_price_dollars": "0.0100",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    },
+    {
+     "ticker": "KXFEDDECISION-26DEC-H0",
+     "event_ticker": "KXFEDDECISION-26DEC",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Hike": "0"
+     },
+     "yes_sub_title": "Fed maintains rate",
+     "subtitle": "Fed maintains rate",
+     "rules_primary": "If the Federal Reserve does a Hike of 0bps on December 09, 2026, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.0200",
+     "yes_ask_dollars": "0.0300",
+     "last_price_dollars": "0.0200",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    },
+    {
+     "ticker": "KXFEDDECISION-26DEC-H25",
+     "event_ticker": "KXFEDDECISION-26DEC",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Hike": "25"
+     },
+     "yes_sub_title": "Hike 25bps",
+     "subtitle": "Hike 25bps",
+     "rules_primary": "If the Federal Reserve does a Hike of 25bps on December 09, 2026, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.9500",
+     "yes_ask_dollars": "0.9600",
+     "last_price_dollars": "0.9500",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    },
+    {
+     "ticker": "KXFEDDECISION-26DEC-H26",
+     "event_ticker": "KXFEDDECISION-26DEC",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Hike": ">25"
+     },
+     "yes_sub_title": "Hike >25bps",
+     "subtitle": "Hike >25bps",
+     "rules_primary": "If the Federal Reserve does a Hike of >25bps on December 09, 2026, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.0100",
+     "yes_ask_dollars": "0.0200",
+     "last_price_dollars": "0.0100",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    }
+   ]
+  },
+  {
+   "event_ticker": "KXFEDDECISION-27JAN",
+   "series_ticker": "KXFEDDECISION",
+   "strike_date": "2027-01-27T19:00:00Z",
+   "title": "Fed decision?",
+   "mutually_exclusive": true,
+   "markets": [
+    {
+     "ticker": "KXFEDDECISION-27JAN-C26",
+     "event_ticker": "KXFEDDECISION-27JAN",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Cut": ">25"
+     },
+     "yes_sub_title": "Cut >25bps",
+     "subtitle": "Cut >25bps",
+     "rules_primary": "If the Federal Reserve does a Cut of >25bps on January 27, 2027, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.0100",
+     "yes_ask_dollars": "0.0200",
+     "last_price_dollars": "0.0100",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    },
+    {
+     "ticker": "KXFEDDECISION-27JAN-C25",
+     "event_ticker": "KXFEDDECISION-27JAN",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Cut": "25"
+     },
+     "yes_sub_title": "Cut 25bps",
+     "subtitle": "Cut 25bps",
+     "rules_primary": "If the Federal Reserve does a Cut of 25bps on January 27, 2027, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.0200",
+     "yes_ask_dollars": "0.0300",
+     "last_price_dollars": "0.0200",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    },
+    {
+     "ticker": "KXFEDDECISION-27JAN-H0",
+     "event_ticker": "KXFEDDECISION-27JAN",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Hike": "0"
+     },
+     "yes_sub_title": "Fed maintains rate",
+     "subtitle": "Fed maintains rate",
+     "rules_primary": "If the Federal Reserve does a Hike of 0bps on January 27, 2027, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.4000",
+     "yes_ask_dollars": "0.4400",
+     "last_price_dollars": "0.4200",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    },
+    {
+     "ticker": "KXFEDDECISION-27JAN-H25",
+     "event_ticker": "KXFEDDECISION-27JAN",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Hike": "25"
+     },
+     "yes_sub_title": "Hike 25bps",
+     "subtitle": "Hike 25bps",
+     "rules_primary": "If the Federal Reserve does a Hike of 25bps on January 27, 2027, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.5000",
+     "yes_ask_dollars": "0.5400",
+     "last_price_dollars": "0.5200",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    },
+    {
+     "ticker": "KXFEDDECISION-27JAN-H26",
+     "event_ticker": "KXFEDDECISION-27JAN",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Hike": ">25"
+     },
+     "yes_sub_title": "Hike >25bps",
+     "subtitle": "Hike >25bps",
+     "rules_primary": "If the Federal Reserve does a Hike of >25bps on January 27, 2027, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.0200",
+     "yes_ask_dollars": "0.0300",
+     "last_price_dollars": "0.0300",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    }
+   ]
+  },
+  {
+   "event_ticker": "KXFEDDECISION-27OCT",
+   "series_ticker": "KXFEDDECISION",
+   "strike_date": "2027-10-27T18:00:00Z",
+   "title": "Fed decision?",
+   "mutually_exclusive": true,
+   "markets": [
+    {
+     "ticker": "KXFEDDECISION-27OCT-C26",
+     "event_ticker": "KXFEDDECISION-27OCT",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Cut": ">25"
+     },
+     "yes_sub_title": "Cut >25bps",
+     "subtitle": "Cut >25bps",
+     "rules_primary": "If the Federal Reserve does a Cut of >25bps on October 27, 2027, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.0500",
+     "yes_ask_dollars": "0.0600",
+     "last_price_dollars": "0.0500",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    },
+    {
+     "ticker": "KXFEDDECISION-27OCT-C25",
+     "event_ticker": "KXFEDDECISION-27OCT",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Cut": "25"
+     },
+     "yes_sub_title": "Cut 25bps",
+     "subtitle": "Cut 25bps",
+     "rules_primary": "If the Federal Reserve does a Cut of 25bps on October 27, 2027, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.2000",
+     "yes_ask_dollars": "0.2200",
+     "last_price_dollars": "0.2000",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    },
+    {
+     "ticker": "KXFEDDECISION-27OCT-H0",
+     "event_ticker": "KXFEDDECISION-27OCT",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Hike": "0"
+     },
+     "yes_sub_title": "Fed maintains rate",
+     "subtitle": "Fed maintains rate",
+     "rules_primary": "If the Federal Reserve does a Hike of 0bps on October 27, 2027, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.5000",
+     "yes_ask_dollars": "0.5200",
+     "last_price_dollars": "0.5000",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    },
+    {
+     "ticker": "KXFEDDECISION-27OCT-H25",
+     "event_ticker": "KXFEDDECISION-27OCT",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Hike": "25"
+     },
+     "yes_sub_title": "Hike 25bps",
+     "subtitle": "Hike 25bps",
+     "rules_primary": "If the Federal Reserve does a Hike of 25bps on October 27, 2027, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.2000",
+     "yes_ask_dollars": "0.2200",
+     "last_price_dollars": "0.2000",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    },
+    {
+     "ticker": "KXFEDDECISION-27OCT-H26",
+     "event_ticker": "KXFEDDECISION-27OCT",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Hike": ">25"
+     },
+     "yes_sub_title": "Hike >25bps",
+     "subtitle": "Hike >25bps",
+     "rules_primary": "If the Federal Reserve does a Hike of >25bps on October 27, 2027, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.0300",
+     "yes_ask_dollars": "0.0400",
+     "last_price_dollars": "0.0300",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    }
+   ]
+  },
+  {
+   "event_ticker": "KXFEDDECISION-27DEC",
+   "series_ticker": "KXFEDDECISION",
+   "strike_date": "2027-12-08T19:00:00Z",
+   "title": "Fed decision?",
+   "mutually_exclusive": true,
+   "markets": [
+    {
+     "ticker": "KXFEDDECISION-27DEC-C26",
+     "event_ticker": "KXFEDDECISION-27DEC",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Cut": ">25"
+     },
+     "yes_sub_title": "Cut >25bps",
+     "subtitle": "Cut >25bps",
+     "rules_primary": "If the Federal Reserve does a Cut of >25bps on December 08, 2027, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.0500",
+     "yes_ask_dollars": "0.0600",
+     "last_price_dollars": "0.0500",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    },
+    {
+     "ticker": "KXFEDDECISION-27DEC-C25",
+     "event_ticker": "KXFEDDECISION-27DEC",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Cut": "25"
+     },
+     "yes_sub_title": "Cut 25bps",
+     "subtitle": "Cut 25bps",
+     "rules_primary": "If the Federal Reserve does a Cut of 25bps on December 08, 2027, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.2000",
+     "yes_ask_dollars": "0.2200",
+     "last_price_dollars": "0.2000",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    },
+    {
+     "ticker": "KXFEDDECISION-27DEC-H0",
+     "event_ticker": "KXFEDDECISION-27DEC",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Hike": "0"
+     },
+     "yes_sub_title": "Fed maintains rate",
+     "subtitle": "Fed maintains rate",
+     "rules_primary": "If the Federal Reserve does a Hike of 0bps on December 08, 2027, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.5000",
+     "yes_ask_dollars": "0.5200",
+     "last_price_dollars": "0.5000",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    },
+    {
+     "ticker": "KXFEDDECISION-27DEC-H25",
+     "event_ticker": "KXFEDDECISION-27DEC",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Hike": "25"
+     },
+     "yes_sub_title": "Hike 25bps",
+     "subtitle": "Hike 25bps",
+     "rules_primary": "If the Federal Reserve does a Hike of 25bps on December 08, 2027, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.2000",
+     "yes_ask_dollars": "0.2200",
+     "last_price_dollars": "0.2000",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    },
+    {
+     "ticker": "KXFEDDECISION-27DEC-H26",
+     "event_ticker": "KXFEDDECISION-27DEC",
+     "market_type": "binary",
+     "strike_type": "custom",
+     "custom_strike": {
+      "Hike": ">25"
+     },
+     "yes_sub_title": "Hike >25bps",
+     "subtitle": "Hike >25bps",
+     "rules_primary": "If the Federal Reserve does a Hike of >25bps on December 08, 2027, then the market resolves to Yes.",
+     "rules_secondary": "The outcomes are mutually exclusive: at most one can resolve to Yes.",
+     "status": "active",
+     "yes_bid_dollars": "0.0300",
+     "yes_ask_dollars": "0.0400",
+     "last_price_dollars": "0.0300",
+     "volume_fp": "1000.00",
+     "open_interest_fp": "500.00",
+     "volume_24h_fp": "10.00"
+    }
+   ]
+  }
+ ],
+ "ladder": [
+  {
+   "event_ticker": "KXFED-26DEC",
+   "series_ticker": "KXFED",
+   "strike_date": "2026-12-09T19:00:00Z",
+   "mutually_exclusive": false,
+   "markets": [
+    {
+     "ticker": "KXFED-26DEC-T3.50",
+     "strike_type": "greater",
+     "floor_strike": 3.5,
+     "rules_primary": "If the upper bound of the target federal funds rate ... is greater than 3.50% ...",
+     "yes_bid_dollars": "0.9800",
+     "yes_ask_dollars": "0.9900",
+     "last_price_dollars": "0.9800",
+     "volume_fp": "100.00",
+     "open_interest_fp": "50.00"
+    },
+    {
+     "ticker": "KXFED-26DEC-T3.75",
+     "strike_type": "greater",
+     "floor_strike": 3.75,
+     "rules_primary": "If the upper bound of the target federal funds rate ... is greater than 3.75% ...",
+     "yes_bid_dollars": "0.9700",
+     "yes_ask_dollars": "0.9800",
+     "last_price_dollars": "0.9700",
+     "volume_fp": "100.00",
+     "open_interest_fp": "50.00"
+    },
+    {
+     "ticker": "KXFED-26DEC-T4.00",
+     "strike_type": "greater",
+     "floor_strike": 4.0,
+     "rules_primary": "If the upper bound of the target federal funds rate ... is greater than 4.00% ...",
+     "yes_bid_dollars": "0.9500",
+     "yes_ask_dollars": "0.9600",
+     "last_price_dollars": "0.9500",
+     "volume_fp": "100.00",
+     "open_interest_fp": "50.00"
+    },
+    {
+     "ticker": "KXFED-26DEC-T4.25",
+     "strike_type": "greater",
+     "floor_strike": 4.25,
+     "rules_primary": "If the upper bound of the target federal funds rate ... is greater than 4.25% ...",
+     "yes_bid_dollars": "0.0100",
+     "yes_ask_dollars": "0.0200",
+     "last_price_dollars": "0.0100",
+     "volume_fp": "100.00",
+     "open_interest_fp": "50.00"
+    },
+    {
+     "ticker": "KXFED-26DEC-T4.50",
+     "strike_type": "greater",
+     "floor_strike": 4.5,
+     "rules_primary": "If the upper bound of the target federal funds rate ... is greater than 4.50% ...",
+     "yes_bid_dollars": "0.0000",
+     "yes_ask_dollars": "0.0100",
+     "last_price_dollars": "0.0000",
+     "volume_fp": "100.00",
+     "open_interest_fp": "50.00"
+    }
+   ]
+  },
+  {
+   "event_ticker": "KXFED-27JAN",
+   "series_ticker": "KXFED",
+   "strike_date": "2027-01-27T19:00:00Z",
+   "mutually_exclusive": false,
+   "markets": [
+    {
+     "ticker": "KXFED-27JAN-T3.75",
+     "strike_type": "greater",
+     "floor_strike": 3.75,
+     "rules_primary": "If the upper bound of the target federal funds rate ... is greater than 3.75% ...",
+     "yes_bid_dollars": "0.9700",
+     "yes_ask_dollars": "0.9800",
+     "last_price_dollars": "0.9700",
+     "volume_fp": "100.00",
+     "open_interest_fp": "50.00"
+    },
+    {
+     "ticker": "KXFED-27JAN-T4.00",
+     "strike_type": "greater",
+     "floor_strike": 4.0,
+     "rules_primary": "If the upper bound of the target federal funds rate ... is greater than 4.00% ...",
+     "yes_bid_dollars": "0.9400",
+     "yes_ask_dollars": "0.9500",
+     "last_price_dollars": "0.9400",
+     "volume_fp": "100.00",
+     "open_interest_fp": "50.00"
+    },
+    {
+     "ticker": "KXFED-27JAN-T4.25",
+     "strike_type": "greater",
+     "floor_strike": 4.25,
+     "rules_primary": "If the upper bound of the target federal funds rate ... is greater than 4.25% ...",
+     "yes_bid_dollars": "0.5200",
+     "yes_ask_dollars": "0.5500",
+     "last_price_dollars": "0.5200",
+     "volume_fp": "100.00",
+     "open_interest_fp": "50.00"
+    },
+    {
+     "ticker": "KXFED-27JAN-T4.50",
+     "strike_type": "greater",
+     "floor_strike": 4.5,
+     "rules_primary": "If the upper bound of the target federal funds rate ... is greater than 4.50% ...",
+     "yes_bid_dollars": "0.0300",
+     "yes_ask_dollars": "0.0400",
+     "last_price_dollars": "0.0300",
+     "volume_fp": "100.00",
+     "open_interest_fp": "50.00"
+    },
+    {
+     "ticker": "KXFED-27JAN-T4.75",
+     "strike_type": "greater",
+     "floor_strike": 4.75,
+     "rules_primary": "If the upper bound of the target federal funds rate ... is greater than 4.75% ...",
+     "yes_bid_dollars": "0.0400",
+     "yes_ask_dollars": "0.0500",
+     "last_price_dollars": "0.0400",
+     "volume_fp": "100.00",
+     "open_interest_fp": "50.00"
+    }
+   ]
+  }
+ ]
+}
