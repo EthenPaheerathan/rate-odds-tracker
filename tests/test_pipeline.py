@@ -58,3 +58,22 @@ def test_gaps_for_every_covered_meeting(out):
     assert dec["cross_venue_bp"] is not None and dec["gap_pp"] is not None
     assert "violation" in "\n".join(out.warnings)  # synthetic KXFED-27JAN ladder has one
     assert "FED-2026-12-09" in summary(out)
+
+
+def test_every_gap_has_a_quality_label(out):
+    assert all(r["quality"] in ("ok", "low") for r in out.rows["gaps"])
+    g = {(r["venue"], r["meeting_id"]): r for r in out.rows["gaps"]}
+    # synthetic Dec books are tight: ok. Synthetic Jan Polymarket has one empty book side -> last trade, small mass: ok
+    assert g[("kalshi", "FED-2026-12-09")]["quality"] == "ok"
+    assert g[("polymarket", "FED-2027-01-27")]["quality"] == "ok"
+
+
+def test_ladder_taint_propagates(fixture_json):
+    cfg = {**sources(), "quality": {"max_ladder_violations": 0}}
+    k = fixture_json("kalshi_fed_events.json")
+    inp = Inputs(date(2026, 12, 7), load_meetings("fed"), parse_effr(fixture_json("nyfed_effr_search.json")),
+                 ZQ, [], k["ladder"], [])
+    g = {r["meeting_id"]: r for r in compute(inp, cfg).rows["gaps"] if r["venue"] == "kalshi_kxfed"}
+    assert g["FED-2026-12-09"]["quality"] == "ok"
+    assert g["FED-2027-01-27"]["quality"] == "low"
+    assert "out of order" in g["FED-2027-01-27"]["quality_notes"]

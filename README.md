@@ -7,7 +7,7 @@ decisions, and tracks that gap daily.
 This is a measurement and analysis tool only. It places no orders, uses no authenticated
 endpoints and produces no signals. Free, public data only.
 
-**Status:** Phase 1 (Fed) in progress. Full method and findings come in Phase 4; see `CLAUDE.md`
+**Status:** Phase 1 (Fed) done; Phase 3 dashboard (Fed) added. Full method and findings come in Phase 4; see `CLAUDE.md`
 for the specification.
 
 ## Setup (Windows, PowerShell)
@@ -15,7 +15,7 @@ for the specification.
 ```powershell
 python -m venv .venv
 .venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
+pip install -e ".[dev,app]"
 copy .env.example .env   # optional: FRED_API_KEY for the fallback
 ```
 
@@ -26,8 +26,18 @@ python scripts\probe_live.py                 # check the live APIs still look as
 python -m rate_odds daily                    # today's rows for every upcoming FOMC meeting
 python -m rate_odds backfill --start 2026-09-01
 powershell -ExecutionPolicy Bypass -File scripts\register_task.ps1   # daily 22:30, runs if missed
+streamlit run app\streamlit_app.py           # dashboard in your browser (Ctrl+C to stop)
 pytest
 ```
+
+If PowerShell refuses to run `Activate.ps1`, run this once:
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+
+### Low-confidence gaps
+Every gap is stored with `quality` = `ok` or `low` (with a reason in `quality_notes`). "Low" means
+the prediction-market prices behind it are thin or stale, for example the far-out Kalshi rate
+ladder whose prices are out of order. The dashboard hides those by default; the terminal summary
+marks them with `?`. Thresholds are in `config/sources.yaml` under `quality`.
 
 Output goes to `data/rate_odds.sqlite` (tables `rates_implied`, `pm_dist`, `gaps`, ...) and raw
 responses to `data/raw/YYYY-MM-DD/`. `data/` is git-ignored and must never be committed:

@@ -54,6 +54,13 @@ method:
   overround_ok: [0.95, 1.10]
   late_month_min_days: 8        # FedWatch rule: M < 8 and next month has no meeting -> use next month's average
 
+quality:  # gaps failing any check are stored with quality = "low" (see compare/quality.py)
+  max_last_trade_mass: 0.10
+  max_ladder_violations: 2
+  max_ladder_last_trade_share: 0.5
+  max_abs_gap_bp: 25.0
+  min_total_volume: 0
+
 paths:
   data_dir: "data"
   raw_dir: "data/raw"

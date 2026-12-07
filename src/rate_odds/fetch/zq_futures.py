@@ -32,6 +32,9 @@ def flag_stale(rows: list[tuple[date, float, float | None]]) -> list[bool]:
 def fetch_history(ticker: str, period: str = "max") -> list[ZqBar]:
     import yfinance as yf  # imported lazily so unit tests never touch the network
 
+    # yfinance logs a scary ERROR for contracts Yahoo doesn't list yet (e.g. ZQH28); we handle it.
+    logging.getLogger("yfinance").setLevel(logging.CRITICAL)
+
     df = yf.Ticker(ticker).history(period=period, interval="1d", auto_adjust=False)
     if df is None or df.empty:
         log.warning("yfinance returned no rows for %s", ticker)
