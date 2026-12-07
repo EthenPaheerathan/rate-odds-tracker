@@ -16,6 +16,7 @@ from typing import Any
 
 from rate_odds.calendars import Meeting, load_meetings, meeting_by_date, meeting_by_month, upcoming_decisions
 from rate_odds.compare.gap import cross_venue_bp, gap_bp, gap_pp
+from rate_odds.compare.quality import QualityInputs, assess
 from rate_odds.derive.buckets import BucketParseError, kalshi_decision_bucket, polymarket_label_bucket
 from rate_odds.derive.fedwatch import (
     cumulative_distributions, effr_lower_bound_spread, fedwatch_path, implied_avg_rate,
@@ -169,6 +170,7 @@ def compute(inp: Inputs, cfg: dict) -> Output:
 
     # KXFED ladder -> expected upper bound after each meeting -> incremental change
     ladder_upper: dict[str, float] = {}
+    ladder_q: dict[str, tuple[int, float]] = {}   # meeting -> (violations, share of strikes on last trade)
     for ev in inp.kalshi_ladder_events:
         d = kx.event_decision_date(ev)
         mtg = meeting_by_date(inp.meetings, d) if d else None
@@ -176,7 +178,7 @@ def compute(inp: Inputs, cfg: dict) -> Output:
             if mtg is None or not mtg.has_decision:
                 warnings.append(f"kalshi {ev.get('event_ticker')}: {d} is not an FOMC decision date; skipped")
             continue
-        strikes, surv = [], []
+        strikes, surv, n_last = [], [], 0
         for mk in ev.get("markets", []):
             t = mk.get("floor_strike")
             if t is None or mk.get("strike_type") != "greater":
@@ -187,11 +189,13 @@ def compute(inp: Inputs, cfg: dict) -> Output:
                 continue
             strikes.append(float(t))
             surv.append(pick.price)
+            n_last += pick.source != "mid"
         if len(strikes) >= 2:
             lad = ladder_to_distribution(strikes, surv)
             if lad.violations:
                 warnings.append(f"kalshi_kxfed {mtg.meeting_id}: {lad.violations} monotonicity violation(s) fixed")
             ladder_upper[mtg.meeting_id] = lad.expected_upper
+            ladder_q[mtg.meeting_id] = (lad.violations, n_last / len(strikes))
             for u, p_ in zip(lad.upper_bounds, lad.probs):
                 rows["pm_dist"].append({
                     "asof_date": asof_s, "venue": "kalshi_kxfed", "cb": CB, "meeting_id": mtg.meeting_id,
@@ -237,8 +241,28 @@ def compute(inp: Inputs, cfg: dict) -> Output:
         if quotes:
             add_dist("polymarket", mtg.meeting_id, quotes, ids)
 
+    qcfg = cfg.get("quality", {})
+    ladder_low_so_far = False   # KXFED increments chain, so one bad ladder taints the ones after it
+
+    def quality(venue: str, mid: str, g: float) -> tuple[str, list[str]]:
+        nonlocal ladder_low_so_far
+        if venue == "kalshi_kxfed":
+            v, share = ladder_q.get(mid, (0, 0.0))
+            label, notes = assess(QualityInputs(venue, g, ladder_violations=v, ladder_last_trade_share=share,
+                                                upstream_low=ladder_low_so_far), ok, qcfg)
+            ladder_low_so_far = ladder_low_so_far or (label == "low" and not (len(notes) == 1 and "larger than one" in notes[0]))
+            return label, notes
+        dist = pm_dists.get((venue, mid))
+        vol = None
+        if dist is not None:
+            vol = sum(r["volume"] or 0 for r in rows["pm_quotes"] if r["venue"] == venue and r["meeting_id"] == mid)
+        return assess(QualityInputs(venue, g, overround=dist.overround if dist else None,
+                                    last_trade_mass=dist.last_trade_mass if dist else None,
+                                    total_volume=vol), ok, qcfg)
+
     # ---- gaps ---------------------------------------------------------------------------
-    for (venue, mid), e_pm in sorted(pm_expected.items()):
+    order = {m.meeting_id: i for i, m in enumerate(upcoming)}
+    for (venue, mid), e_pm in sorted(pm_expected.items(), key=lambda kv: (kv[0][0], order.get(kv[0][1], 99))):
         if mid not in rates_by_meeting:
             warnings.append(f"{venue} {mid}: no rates-implied value (futures coverage?)")
             continue
@@ -246,12 +270,15 @@ def compute(inp: Inputs, cfg: dict) -> Output:
         gpp, tail = (None, None)
         if (venue, mid) in pm_dists:
             gpp, tail = gap_pp(pm_dists[(venue, mid)], rates_split, open_bp)
+        g = gap_bp(e_pm, e_rates)
+        label, notes = quality(venue, mid, g)
         rows["gaps"].append({
             "asof_date": asof_s, "cb": CB, "meeting_id": mid, "venue": venue,
-            "gap_bp": round(gap_bp(e_pm, e_rates), 4),
+            "gap_bp": round(g, 4),
             "gap_pp": None if gpp is None else round(gpp, 4),
             "tail_mass_pm": None if tail is None else round(tail, 6),
-            "cross_venue_bp": None})
+            "cross_venue_bp": None,
+            "quality": label, "quality_notes": "; ".join(notes) or None})
     for r in rows["gaps"]:
         if r["venue"] in ("kalshi", "polymarket"):
             cv = cross_venue_bp(pm_expected.get(("kalshi", r["meeting_id"])),
@@ -288,7 +315,8 @@ def gather(asof: date, cfg: dict, raw_base: Path) -> Inputs:
         t = zq_ticker(*ym, cfg["rates"]["zq"]["ticker_template"])
         bars = [b for b in fetch_history(t, period="1mo") if b.date <= asof]
         if not bars:
-            log.warning("no ZQ data for %s; FedWatch walk stops here", t)
+            log.info("Yahoo has no data for %s, so futures-implied values stop at the month before. "
+                     "Later meetings get prediction-market numbers only.", t)
             break
         zq[ym] = (bars[-1].close, bars[-1].stale)
         zq_dump[t] = [[b.date.isoformat(), b.close, b.volume, b.stale] for b in bars]
@@ -330,9 +358,10 @@ def summary(out: Output) -> str:
     rates = {r["meeting_id"]: r for r in out.rows["rates_implied"]}
     gaps: dict[str, dict[str, float]] = {}
     for g in out.rows["gaps"]:
-        gaps.setdefault(g["meeting_id"], {})[g["venue"]] = g["gap_bp"]
+        gaps.setdefault(g["meeting_id"], {})[g["venue"]] = (g["gap_bp"], g.get("quality"))
     lines = [f"{'meeting':<16}{'E_fut[d] bp':>12}{'rule':>16}  gap_bp by venue (PM - futures)"]
     for mid, r in rates.items():
-        gv = ", ".join(f"{v}={x:+.1f}" for v, x in sorted(gaps.get(mid, {}).items())) or "-"
+        gv = ", ".join(f"{v}={x:+.1f}{'?' if q == 'low' else ''}" for v, (x, q) in sorted(gaps.get(mid, {}).items())) or "-"
         lines.append(f"{mid:<16}{r['expected_delta_bp']:>12.1f}{r['rule_used']:>16}  {gv}")
+    lines.append("? = low confidence (thin or stale prediction-market prices); see gaps.quality_notes")
     return "\n".join(lines)

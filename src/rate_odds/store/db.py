@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS rates_implied (
 CREATE TABLE IF NOT EXISTS gaps (
   asof_date TEXT NOT NULL, cb TEXT NOT NULL, meeting_id TEXT NOT NULL, venue TEXT NOT NULL,
   gap_bp REAL, gap_pp REAL, tail_mass_pm REAL, cross_venue_bp REAL,
+  quality TEXT, quality_notes TEXT,
   PRIMARY KEY (asof_date, cb, meeting_id, venue)
 );
 CREATE TABLE IF NOT EXISTS outcomes (
@@ -43,6 +44,11 @@ CREATE TABLE IF NOT EXISTS outcomes (
   PRIMARY KEY (cb, meeting_id)
 );
 """
+
+# Columns added after the first release: older databases get them via ALTER TABLE.
+MIGRATIONS = {
+    "gaps": {"quality": "TEXT", "quality_notes": "TEXT"},
+}
 
 TABLES = ("meetings", "pm_quotes", "pm_dist", "rates_inputs", "rates_implied", "gaps", "outcomes")
 
@@ -52,7 +58,17 @@ def connect(path: Path) -> sqlite3.Connection:
     con = sqlite3.connect(str(path))
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
+    _migrate(con)
     return con
+
+
+def _migrate(con: sqlite3.Connection) -> None:
+    for table, cols in MIGRATIONS.items():
+        have = {r[1] for r in con.execute(f"PRAGMA table_info({table})")}
+        for col, typ in cols.items():
+            if col not in have:
+                con.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
+    con.commit()
 
 
 def upsert(con: sqlite3.Connection, table: str, rows: Iterable[Mapping]) -> int:

@@ -49,6 +49,12 @@ class Distribution:
     overround: float
     expected_delta_bp: float
     flags: list[str] = field(default_factory=list)
+    price_sources: list[str] = field(default_factory=list)  # "mid" | "last" | "missing" per bucket
+
+    @property
+    def last_trade_mass(self) -> float:
+        """Normalised probability that rests on last-trade or missing prices rather than a tight mid."""
+        return sum(p for p, s in zip(self.prob_norm, self.price_sources) if s != "mid")
 
     def prob_of_value(self, bp: float, open_bucket_bp: int = 50) -> float:
         """Probability mass on the bucket whose representative value equals bp
@@ -72,8 +78,10 @@ def build_distribution(
         raise ValueError("no quotes")
     flags: list[str] = []
     raw: list[float] = []
+    sources: list[str] = []
     for q in quotes:
         pick = pick_price(q.yes_bid, q.yes_ask, q.last, max_spread)
+        sources.append(pick.source)
         if pick.source == "last":
             flags.append(f"{q.label}: used last trade (spread>{max_spread} or one side missing)")
         if pick.price is None:
@@ -94,6 +102,7 @@ def build_distribution(
         overround=overround,
         expected_delta_bp=expected,
         flags=flags,
+        price_sources=sources,
     )
 
 
