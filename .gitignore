@@ -1,11 +1,21 @@
+# Data: never commit (Kalshi / Polymarket / Yahoo licence terms, see CLAUDE.md section 8)
+data/
+*.sqlite
+*.sqlite3
+
+# Secrets
+.env
+
+# Python
 __pycache__/
 *.py[cod]
 *.egg-info/
 .venv/
 venv/
-.env
 .pytest_cache/
 dist/
 build/
+
+# Editors
 .idea/
 .vscode/

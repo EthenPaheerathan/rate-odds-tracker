@@ -1,0 +1,32 @@
+# Hand-maintained. status: tentative | confirmed | no_decision | held
+# effective_date: Fed = decision_date + 1 day (new target range applies from the next day).
+fed:
+  source_url: "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm"
+  retrieved_on: "2026-12-07"
+  note: "Revised tentative 2027 schedule (12 Nov 2026). There is NO Dec-2027 decision. Oct 26-27 2027 is a strategy meeting with no policy decision."
+  meetings:
+    - {decision_date: "2026-12-09", status: confirmed}
+    - {decision_date: "2027-01-27", status: tentative}
+    - {decision_date: "2027-03-17", status: tentative}
+    - {decision_date: "2027-04-28", status: tentative}
+    - {decision_date: "2027-06-09", status: tentative}
+    - {decision_date: "2027-07-28", status: tentative}
+    - {decision_date: "2027-09-15", status: tentative}
+    - {decision_date: "2027-10-27", status: no_decision}
+    - {decision_date: "2027-11-17", status: tentative}
+    - {decision_date: "2028-01-26", status: tentative}
+
+boe:  # Phase 2. Effective-date rule still to verify from IUDBEDR around 2026-11-05.
+  source_url: "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates"
+  retrieved_on: "2026-12-07"
+  note: "2027 dates provisional (BoE 'MPC dates for 2027', 18 Dec 2025). Announcement Thursdays 12:00 UK."
+  meetings:
+    - {decision_date: "2026-12-17", status: confirmed}
+    - {decision_date: "2027-02-04", status: tentative}
+    - {decision_date: "2027-03-18", status: tentative}
+    - {decision_date: "2027-04-29", status: tentative}
+    - {decision_date: "2027-06-17", status: tentative}
+    - {decision_date: "2027-07-29", status: tentative}
+    - {decision_date: "2027-09-16", status: tentative}
+    - {decision_date: "2027-11-04", status: tentative}
+    - {decision_date: "2027-12-16", status: tentative}
