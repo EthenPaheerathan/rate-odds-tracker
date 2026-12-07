@@ -14,6 +14,7 @@ kalshi:
   series:
     fed_decision: "KXFEDDECISION"   # per-meeting buckets (H0, C25, C26, H25, H26)
     fed_ladder: "KXFED"             # upper bound "greater than T%" ladder
+    boe_decision: null              # no BoE series found yet; set it here if probe_boe.py finds one
   candle_period_minutes: 1440       # 1440 daily, 60 hourly
 
 polymarket:
@@ -42,7 +43,10 @@ rates:
   atlanta_mpt:
     page_url: "https://www.atlantafed.org/research-and-data/data/market-probability-tracker"
 
-boe:  # Phase 2
+boe:
+  spread_lookback_bd: 20
+  polymarket_search_query: "bank of england decision"
+  polymarket_title_regex: "^Bank of England decision in ([A-Za-z]+)\\??$"
   ois_latest_zip: "https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/latest-yield-curve-data.zip"
   ois_archive_zip: "https://www.bankofengland.co.uk/-/media/boe/files/statistics/yield-curves/oisddata.zip"
   iadb_csv: "https://www.bankofengland.co.uk/boeapps/database/_iadb-fromshowcolumns.asp?csv.x=yes&Datefrom={date_from}&Dateto=now&SeriesCodes=IUDBEDR,IUDSOIA&CSVF=TN&UsingCodes=Y&VPD=Y&VFD=N"
