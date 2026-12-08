@@ -148,3 +148,54 @@ def test_pm_dist_sums(boe_out):
     for r in boe_out.rows["pm_dist"]:
         s[r["meeting_id"]] = s.get(r["meeting_id"], 0) + r["prob_norm"]
     assert s and all(v == pytest.approx(1.0) for v in s.values())
+
+
+# ---- Kalshi BoE series (KXCBDECISIONENGLAND; shapes verified live 2026-12-08, prices synthetic) ----
+
+def _kalshi_boe_event():
+    def mk(suffix, action, bid, ask):
+        return {"ticker": f"KXCBDECISIONENGLAND-26DEC17-{suffix}", "custom_strike": {"Action": action},
+                "yes_sub_title": action, "occurrence_datetime": "2026-12-17T11:56:00Z",
+                "yes_bid_dollars": bid, "yes_ask_dollars": ask, "last_price_dollars": ask,
+                "volume_fp": "1000.00", "open_interest_fp": "500.00"}
+    return {"event_ticker": "KXCBDECISIONENGLAND-26DEC17", "series_ticker": "KXCBDECISIONENGLAND",
+            "markets": [mk("C25P", "Cut more than 25bps", "0.0000", "0.0100"),
+                        mk("C25", "Cut 1-25bps", "0.0000", "0.0100"),
+                        mk("HOLD", "Maintain current rate", "0.3000", "0.3200"),
+                        mk("H25", "Hike 1-25bps", "0.6600", "0.6800"),
+                        mk("H25P", "Hike more than 25bps", "0.0000", "0.0100")]}
+
+
+def test_kalshi_action_buckets():
+    from rate_odds.derive.buckets import Bucket, BucketParseError, kalshi_decision_bucket as kb
+    assert kb({"Action": "Maintain current rate"}) == Bucket(0, 0)
+    assert kb({"Action": "Cut 1-25bps"}) == Bucket(-25, -25)
+    assert kb({"Action": "Hike 1-25bps"}) == Bucket(25, 25)
+    assert kb({"Action": "Cut more than 25bps"}) == Bucket(None, -50)
+    assert kb({"Action": "Hike more than 25bps"}) == Bucket(50, None)
+    assert kb({"Cut": ">25"}) == Bucket(None, -50)          # Fed format unchanged
+    with pytest.raises(BucketParseError):
+        kb({"Action": "Cut 10-20bps"})
+
+
+def test_kalshi_event_date_fallbacks():
+    from rate_odds.fetch.kalshi import event_decision_date
+    ev = _kalshi_boe_event()
+    assert event_decision_date(ev) == date(2026, 12, 17)                     # occurrence_datetime
+    assert event_decision_date({"event_ticker": ev["event_ticker"]}) == date(2026, 12, 17)  # ticker
+    assert event_decision_date({"strike_date": "2026-12-09T19:00:00Z"}) == date(2026, 12, 9)
+    assert event_decision_date({"event_ticker": "X-ABC"}) is None
+
+
+def test_boe_pipeline_with_kalshi(fixture_json):
+    curve = parse_zip((FIX / "boe_ois_synthetic.zip").read_bytes())[-1]
+    rates = parse_iadb_csv((FIX / "boe_iadb_synthetic.csv").read_text())
+    inp = BoeInputs(date(2026, 12, 7), load_meetings("boe"), curve, rates,
+                    fixture_json("polymarket_boe_events.json"), [_kalshi_boe_event()])
+    out = compute_boe(inp, sources())
+    gaps = {(g["venue"], g["meeting_id"]): g for g in out.rows["gaps"]}
+    k = gaps[("kalshi", "BOE-2026-12-17")]
+    # Kalshi mids: hold 0.31, hike25 0.67, others ~0 (empty bids -> last trade) -> E[delta] about +17bp
+    assert 10 < k["gap_bp"] + 3.0 < 20
+    assert k["cross_venue_bp"] is not None
+    assert not any("kalshi" in w and "skipped" in w for w in out.warnings)

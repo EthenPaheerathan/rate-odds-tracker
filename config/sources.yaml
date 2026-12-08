@@ -14,7 +14,8 @@ kalshi:
   series:
     fed_decision: "KXFEDDECISION"   # per-meeting buckets (H0, C25, C26, H25, H26)
     fed_ladder: "KXFED"             # upper bound "greater than T%" ladder
-    boe_decision: null              # no BoE series found yet; set it here if probe_boe.py finds one
+    boe_decision: KXCBDECISIONENGLAND  # verified live 2026-12-08; custom_strike {"Action": ...}
+    # KXBOE (Bank Rate ladder) exists but had no open events on 2026-12-08; not used.
   candle_period_minutes: 1440       # 1440 daily, 60 hourly
 
 polymarket:
