@@ -19,7 +19,8 @@ fed:
 
 boe:
   # Day the new Bank Rate first shows in IUDBEDR, counted from the announcement. 0 = same day.
-  # UNVERIFIED: pipeline_boe compares this with IADB around past decisions (e.g. 2026-11-05) and warns.
+  # Verified 2026-12-08 from IADB: the 2025-12-18 and 2026-11-05 changes show in IUDBEDR the same day.
+  # pipeline_boe still compares this with IADB after each past decision and warns if it differs.
   effective_lag_days: 0
   source_url: "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates"
   retrieved_on: "2026-12-07"

@@ -80,12 +80,36 @@ def kalshi_decision_bucket(custom_strike: dict | None, rules_primary: str | None
         if len(custom_strike) != 1:
             raise BucketParseError(f"unexpected custom_strike {custom_strike!r}")
         (direction, spec), = custom_strike.items()
+        if direction.lower() == "action":
+            return _kalshi_action_bucket(str(spec))
         return _bucket_from(direction, str(spec))
     if rules_primary:
         m = re.search(r"does an? (Cut|Hike) of\s*(>?)\s*(\d+)\s*bps", rules_primary, re.I)
         if m:
             return _bucket_from(m.group(1), f"{m.group(2)}{m.group(3)}")
     raise BucketParseError("no custom_strike and unparseable rules_primary")
+
+
+def _kalshi_action_bucket(text: str) -> Bucket:
+    """Kalshi central-bank decision series (e.g. KXCBDECISIONENGLAND, verified live 2026-12-08):
+    custom_strike {"Action": "Maintain current rate" | "Cut 1-25bps" | "Cut more than 25bps" | ...}.
+
+    "1-25bps" is valued as a 25bp move: the BoE moves in 25bp steps, so this is the
+    same bucket as Fed "Cut 25". "more than 25bps" is open-ended beyond 25.
+    """
+    t = text.strip()
+    if re.fullmatch(r"(maintain(\s+current\s+rate)?|hold|no\s+change|unchanged)", t, re.I):
+        return Bucket(0, 0)
+    m = re.fullmatch(r"(cut|hike|raise|lower)\s+more\s+than\s+(\d+)\s*bps?", t, re.I)
+    if m:
+        return _bucket_from(m.group(1), f">{m.group(2)}")
+    m = re.fullmatch(r"(cut|hike|raise|lower)\s+(?:(\d+)\s*-\s*)?(\d+)\s*bps?", t, re.I)
+    if m:
+        lo, hi = int(m.group(2) or m.group(3)), int(m.group(3))
+        if hi % 25 or (lo > 1 and lo != hi):
+            raise BucketParseError(f"unexpected Kalshi action range {text!r}")
+        return _bucket_from(m.group(1), str(hi))
+    raise BucketParseError(f"cannot parse Kalshi action {text!r}")
 
 
 _PM_LABEL = re.compile(r"^\s*(\d+)\s*(\+)?\s*bps?\s+(decrease|increase|cut|hike)\s*$", re.I)

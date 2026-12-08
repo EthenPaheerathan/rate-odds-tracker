@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from typing import Any
@@ -36,11 +37,31 @@ def market_prices(m: dict) -> dict[str, float | None]:
     return {"yes_bid": bid, "yes_ask": ask, "last": last, "volume": volume, "open_interest": oi}
 
 
-def event_decision_date(event: dict) -> date | None:
-    s = event.get("strike_date")
-    if not s:
-        return None
+_TICKER_DATE = re.compile(r"-(\d{2})([A-Z]{3})(\d{2})$")
+_MONTHS = {m: i for i, m in enumerate(
+    ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"], start=1)}
+
+
+def _iso_date(s: str) -> date:
     return datetime.fromisoformat(s.replace("Z", "+00:00")).astimezone(timezone.utc).date()
+
+
+def event_decision_date(event: dict) -> date | None:
+    """Decision date of a Kalshi event.
+
+    KXFEDDECISION events carry `strike_date`. KXCBDECISIONENGLAND events (verified live
+    2026-12-08) do not: their markets carry `occurrence_datetime`, and the event ticker ends
+    in YYMONDD (e.g. KXCBDECISIONENGLAND-26DEC17). Tried in that order.
+    """
+    if event.get("strike_date"):
+        return _iso_date(event["strike_date"])
+    for mk in event.get("markets") or []:
+        if mk.get("occurrence_datetime"):
+            return _iso_date(mk["occurrence_datetime"])
+    m = _TICKER_DATE.search(event.get("event_ticker", ""))
+    if m and m.group(2) in _MONTHS:
+        return date(2000 + int(m.group(1)), _MONTHS[m.group(2)], int(m.group(3)))
+    return None
 
 
 @dataclass
