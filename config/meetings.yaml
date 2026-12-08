@@ -5,7 +5,16 @@ fed:
   source_url: "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm"
   retrieved_on: "2026-12-07"
   note: "Revised tentative 2027 schedule (12 Nov 2026). There is NO Dec-2027 decision. Oct 26-27 2027 is a strategy meeting with no policy decision."
+  # 2026 meetings already held (federalreserve.gov/monetarypolicy/fomccalendars.htm, retrieved 2026-12-08),
+  # kept so that history can be scored once the decision is known.
   meetings:
+    - {decision_date: "2026-01-28", status: held}
+    - {decision_date: "2026-03-18", status: held}
+    - {decision_date: "2026-04-29", status: held}
+    - {decision_date: "2026-06-17", status: held}
+    - {decision_date: "2026-07-29", status: held}
+    - {decision_date: "2026-09-16", status: held}
+    - {decision_date: "2026-10-28", status: held}
     - {decision_date: "2026-12-09", status: confirmed}
     - {decision_date: "2027-01-27", status: tentative}
     - {decision_date: "2027-03-17", status: tentative}
@@ -25,7 +34,15 @@ boe:
   source_url: "https://www.bankofengland.co.uk/monetary-policy/upcoming-mpc-dates"
   retrieved_on: "2026-12-07"
   note: "2027 dates provisional (BoE 'MPC dates for 2027', 18 Dec 2025). Announcement Thursdays 12:00 UK."
+  # 2026 meetings already held (BoE "MPC dates for 2026", Dec 2024), kept for scoring history.
   meetings:
+    - {decision_date: "2026-02-05", status: held}
+    - {decision_date: "2026-03-19", status: held}
+    - {decision_date: "2026-04-30", status: held}
+    - {decision_date: "2026-06-18", status: held}
+    - {decision_date: "2026-07-30", status: held}
+    - {decision_date: "2026-09-17", status: held}
+    - {decision_date: "2026-11-05", status: held}
     - {decision_date: "2026-12-17", status: confirmed}
     - {decision_date: "2027-02-04", status: tentative}
     - {decision_date: "2027-03-18", status: tentative}

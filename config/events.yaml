@@ -1,0 +1,21 @@
+# News events for the lead/lag view (python -m rate_odds leadlag).
+# Times are local to `tz`. FOMC and MPC decisions are added automatically from meetings.yaml
+# (FOMC 14:00 America/New_York, MPC 12:00 Europe/London).
+# Add speeches or other releases under `other` in the same format.
+
+cpi:
+  tz: "America/New_York"
+  time: "08:30"
+  source_url: "https://www.bls.gov/schedule/news_release/cpi.htm"
+  retrieved_on: "2026-12-08"
+  dates: [
+    "2026-01-13", "2026-02-13", "2026-03-11", "2026-04-10", "2026-05-12", "2026-06-10",
+    "2026-07-14", "2026-08-12", "2026-09-11", "2026-10-14", "2026-11-10", "2026-12-10",
+    "2027-01-13", "2027-02-11", "2027-03-10", "2027-04-13", "2027-05-12", "2027-06-10",
+    "2027-07-14", "2027-08-11", "2027-09-14", "2027-10-14", "2027-11-10", "2027-12-10",
+  ]
+
+other: []
+# Example:
+# other:
+#   - {name: "Fed Chair speech", cb: fed, datetime: "2027-01-08 10:00", tz: "America/New_York"}

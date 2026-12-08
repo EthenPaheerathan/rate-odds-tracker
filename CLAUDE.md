@@ -164,3 +164,10 @@ Phase 5 — More CBs (ECB, BoJ, then BoC/RBA): PM-only first; add rates leg only
   - Polymarket BoE titles: "Bank of England decision in <Month>?" with "decision"/"Decision" in either case (regex is case-insensitive); labels include "No Change"; endDate is 23:59Z on decision day.
   - Kalshi BoE series: KXCBDECISIONENGLAND (per-meeting decision buckets, now `kalshi.series.boe_decision`). Events have no `strike_date`; the decision date comes from markets' `occurrence_datetime`, else the ticker suffix (e.g. -26DEC17). `custom_strike` is {"Action": "Maintain current rate" | "Cut 1-25bps" | "Cut more than 25bps" | "Hike 1-25bps" | "Hike more than 25bps"}; "1-25bps" is valued as a 25bp move. On 2026-12-08 only the Dec-2026 event was open. KXBOE (Bank Rate ladder) had no open events and is not used; BOE is a legacy series.
 - BoE quality: the first upcoming MPC meeting's gap always carries a note that the OIS estimate is least reliable. No BoE backfill yet (the archive zip is large; add once the layout is verified).
+
+## 12. Analysis views (2026-12-08)
+- Risk premium (derive/premium.py): Piazzesi & Swanson (2008) table as a user-scaled assumption (config `premium`); BoE default 0.5x as a rough proxy.
+- Frictions (compare/frictions.py): band = sum_i (half spread + fee) x |value_i - E|. Fees in config `frictions` (Kalshi 0.07·P(1-P); Polymarket Economics 0.05, retrieved 2026-12-08).
+- Accuracy (accuracy.py, `python -m rate_odds score`): outcomes from NY Fed target upper bound / IADB Bank Rate; Brier, log score and error at 1/7/30/60 days. meetings.yaml now includes 2026 meetings with status `held` so history can be scored; backfill includes settled Kalshi / closed Polymarket events and keeps PM-only days.
+- Lead/lag (leadlag_run.py, `python -m rate_odds leadlag`): hourly paths around events in config/events.yaml (CPI) plus FOMC/MPC decisions; hours-to-half-move per source. Hourly is the finest free resolution; Yahoo intraday only for listed contracts (~730 days). BoE: PM venues only.
+- run_daily.ps1 runs `score` and `leadlag --days 10` after `daily`; their failures do not fail the daily task.
