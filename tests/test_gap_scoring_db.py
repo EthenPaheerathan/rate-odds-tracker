@@ -40,7 +40,7 @@ def test_scores():
     p = {0.0: 0.3, 25.0: 0.7}
     assert brier_score(p, 25.0) == pytest.approx(0.09 + 0.09)
     assert log_score(p, 25.0) == pytest.approx(math.log(0.7))
-    assert log_score(p, -25.0) == pytest.approx(math.log(1e-6))
+    assert log_score(p, -25.0) == pytest.approx(math.log(1e-4))   # floor changed to 1e-4
 
 
 def test_upsert_is_idempotent(tmp_path):

@@ -11,4 +11,9 @@ $Log = Join-Path $LogDir ("daily_{0}.log" -f (Get-Date -Format "yyyy-MM-dd"))
 
 Set-Location $Repo
 & $Python -m rate_odds daily *>&1 | Tee-Object -FilePath $Log -Append
-exit $LASTEXITCODE
+$DailyExit = $LASTEXITCODE
+# Analysis extras: a failure here is logged but does not mark the daily run as failed.
+$ErrorActionPreference = "Continue"
+& $Python -m rate_odds score *>&1 | Tee-Object -FilePath $Log -Append
+& $Python -m rate_odds leadlag --days 10 *>&1 | Tee-Object -FilePath $Log -Append
+exit $DailyExit

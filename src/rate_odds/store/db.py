@@ -43,6 +43,23 @@ CREATE TABLE IF NOT EXISTS outcomes (
   cb TEXT NOT NULL, meeting_id TEXT NOT NULL, actual_delta_bp REAL, source_url TEXT,
   PRIMARY KEY (cb, meeting_id)
 );
+CREATE TABLE IF NOT EXISTS scores (
+  cb TEXT NOT NULL, meeting_id TEXT NOT NULL, source TEXT NOT NULL, horizon_days INTEGER NOT NULL,
+  asof_date TEXT NOT NULL, expected_delta_bp REAL, actual_delta_bp REAL, error_bp REAL,
+  prob_actual REAL, brier REAL, log_score REAL,
+  PRIMARY KEY (cb, meeting_id, source, horizon_days)
+);
+CREATE TABLE IF NOT EXISTS event_response (
+  event_id TEXT NOT NULL, event_type TEXT NOT NULL, event_ts_utc TEXT NOT NULL, cb TEXT NOT NULL,
+  meeting_id TEXT NOT NULL, source TEXT NOT NULL, pre_bp REAL, post_bp REAL, move_bp REAL,
+  t_half_h REAL, n_points INTEGER, material INTEGER,
+  PRIMARY KEY (event_id, meeting_id, source)
+);
+CREATE TABLE IF NOT EXISTS event_paths (
+  event_id TEXT NOT NULL, meeting_id TEXT NOT NULL, source TEXT NOT NULL, ts_utc TEXT NOT NULL,
+  expected_delta_bp REAL,
+  PRIMARY KEY (event_id, meeting_id, source, ts_utc)
+);
 """
 
 # Columns added after the first release: older databases get them via ALTER TABLE.
@@ -50,7 +67,8 @@ MIGRATIONS = {
     "gaps": {"quality": "TEXT", "quality_notes": "TEXT"},
 }
 
-TABLES = ("meetings", "pm_quotes", "pm_dist", "rates_inputs", "rates_implied", "gaps", "outcomes")
+TABLES = ("meetings", "pm_quotes", "pm_dist", "rates_inputs", "rates_implied", "gaps", "outcomes",
+          "scores", "event_response", "event_paths")
 
 
 def connect(path: Path) -> sqlite3.Connection:

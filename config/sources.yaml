@@ -66,6 +66,34 @@ quality:  # gaps failing any check are stored with quality = "low" (see compare/
   max_abs_gap_bp: 25.0
   min_total_volume: 0
 
+# ---- analysis views (see README "Analysis") ----------------------------------------------
+frictions:
+  # Taker fee per $1 contract = rate x P x (1 - P).
+  kalshi_fee_rate: 0.07          # Kalshi general fee schedule (kalshi.com/docs/kalshi-fee-schedule.pdf)
+  polymarket_fee_rate: 0.05      # Polymarket "Economics" taker rate (docs.polymarket.com/trading/fees); Finance is 0.04
+  missing_side_cost: 0.05        # stand-in half spread when one side of the book is empty
+  retrieved_on: "2026-12-08"
+
+premium:
+  # Average excess return on fed funds futures by months ahead, bp (Piazzesi & Swanson 2008, Table 1).
+  # Used as a scale, not a fact: the dashboard lets you move it from 0x to 1.5x.
+  table_bp: {1: 2.9, 2: 6.3, 3: 10.5, 4: 16.1, 5: 23.2, 6: 30.7}
+  default_scale: {fed: 1.0, boe: 0.5}    # BoE: no matching study for OIS; half the Fed table as a rough proxy
+  max_months: 12
+
+scoring:
+  horizons_days: [1, 7, 30, 60]
+  snapshot_tolerance_days: 3
+
+leadlag:
+  post_hours: 24                 # measure the move from just before the event to 24h after
+  pre_hours: 6                   # hours of history fetched before the event (for the chart)
+  min_move_bp: 2.0               # smaller total moves are "no material move" and get no timing
+  meetings_after_event: 2        # measure the next N decision meetings after each event
+  kalshi_period_minutes: 60
+  polymarket_fidelity_minutes: 60
+  yahoo_interval: "60m"          # Yahoo keeps 60m bars for about 730 days, live contracts only
+
 paths:
   data_dir: "data"
   raw_dir: "data/raw"

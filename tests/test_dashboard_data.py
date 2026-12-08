@@ -72,3 +72,47 @@ def test_boe_rows_in_dashboard(tmp_path, fixture_json):
     p = dd.bucket_probs(c, "2026-12-07", "BOE-2026-12-17", "boe")
     assert "OIS curve" in set(p.Source)
     assert len(dd.gap_history(c, include_low=True, cb="boe")) == 2
+
+
+# ---- analysis views ---------------------------------------------------------------------------
+
+def test_premium_table(con):
+    t0 = dd.premium_table(con, "2026-12-07", "fed", scale=0.0)
+    t1 = dd.premium_table(con, "2026-12-07", "fed", scale=1.0)
+    assert len(t1) >= 3
+    assert (t0["Assumed premium bp"] == 0).all()
+    assert (t1["Assumed premium bp"] > 0).all()
+    # taking the premium out lowers the rates expectation, so every gap rises by the premium
+    col = [c for c in t1.columns if c.endswith("gap ex-premium bp")][0]
+    g = col.replace(" ex-premium", "")
+    d = (t1[col] - t1[g] - t1["Assumed premium bp"]).dropna()
+    assert (d.abs() < 1e-9).all()
+
+
+def test_friction_table(con):
+    con.execute("UPDATE pm_quotes SET ts_utc = '2026-12-07T22:30:00+00:00'")
+    t = dd.friction_table(con, "2026-12-07", "fed")
+    assert len(t) and set(t["Venue"]) <= {"Kalshi", "Polymarket"}
+    assert (t["Friction band +/- bp"] >= 0).all()
+    assert set(t["Gap within frictions?"].dropna()) <= {"yes", "no"}
+
+
+def test_accuracy_and_leadlag_tables(con):
+    from rate_odds.accuracy import compute_scores, outcome_rows
+    upsert(con, "outcomes", outcome_rows("fed", {"FED-2026-12-09": -25.0}, "test"))
+    upsert(con, "scores", compute_scores(con, "fed"))
+    s = dd.accuracy_summary(con, "fed")
+    assert {"Rates market", "Kalshi", "Polymarket"} <= set(s.source)
+    assert len(dd.accuracy_detail(con, "fed")) and len(dd.outcomes(con, "fed")) == 1
+
+    rows = []
+    for src, move, th in (("rates", -10.0, 1.0), ("kalshi", -9.0, 3.0), ("polymarket", -8.0, 2.0)):
+        rows.append({"event_id": "CPI-2026-12-10", "event_type": "cpi", "event_ts_utc": "2026-12-10T13:30:00+00:00",
+                     "cb": "fed", "meeting_id": "FED-2027-01-27", "source": src, "pre_bp": 0.0, "post_bp": move,
+                     "move_bp": move, "t_half_h": th, "n_points": 30, "material": 1})
+    upsert(con, "event_response", rows)
+    t = dd.leadlag_table(con, "fed")
+    assert t.iloc[0]["Rates lead vs Kalshi (h)"] == 2.0
+    assert t.iloc[0]["Polymarket lead vs Kalshi (h)"] == 1.0
+    c = dd.leadlag_counts(t)
+    assert len(c) == 3

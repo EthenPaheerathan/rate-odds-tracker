@@ -4,6 +4,10 @@ whatever ZQ history yfinance returns (stale rows flagged), NY Fed EFFR history.
 Each historical day is rebuilt into an `Inputs` and passed through the same `compute()` as the
 daily run, so history and live rows are produced by identical code.
 
+Past meetings (status `held` in meetings.yaml) are included, with settled Kalshi events and
+closed Polymarket events, so that `python -m rate_odds score` can score them. Yahoo usually
+drops expired ZQ contracts, so older days may have prediction-market rows but no futures rows.
+
 Alignment: daily candles / last-point-of-day are used. Sampling PM prices at the futures
 settlement time from hourly history (CLAUDE.md 3d) is a TODO.
 """
@@ -44,9 +48,12 @@ def kalshi_daily_events(kc: kx.KalshiClient, series: str, events: list[dict], st
         for mk in ev.get("markets", []):
             try:
                 candles = kc.candlesticks(series, mk["ticker"], _ts(start), _ts(end + timedelta(days=1)), 1440)
-            except Exception as e:  # noqa: BLE001 - one bad market should not stop the backfill
-                log.warning("candles %s: %s", mk["ticker"], e)
-                continue
+            except Exception:  # noqa: BLE001 - settled markets past Kalshi's cutoff live under /historical
+                try:
+                    candles = kc.historical_candlesticks(mk["ticker"], _ts(start), _ts(end + timedelta(days=1)), 1440)
+                except Exception as e:  # noqa: BLE001 - one bad market should not stop the backfill
+                    log.warning("candles %s: %s", mk["ticker"], e)
+                    continue
             for c in candles:
                 cp = kx.candle_prices(c)
                 d = _utc_day(cp["end_ts"] - 1)
@@ -90,6 +97,23 @@ def polymarket_daily_events(pc: pmk.PolymarketClient, events: list[dict], start:
     return out
 
 
+def kalshi_events_in_range(kc: kx.KalshiClient, series: str, start: date, end: date) -> list[dict]:
+    """Open, closed and settled events whose decision falls after `start` (so meetings that have
+    already happened are included and can be scored)."""
+    out: dict[str, dict] = {}
+    for status in ("open", "closed", "settled"):
+        try:
+            evs = kc.events(series, status=status)
+        except Exception as e:  # noqa: BLE001
+            log.info("kalshi %s %s events: %s", series, status, e)
+            continue
+        for ev in evs:
+            d = kx.event_decision_date(ev)
+            if d is not None and d >= start:
+                out.setdefault(ev["event_ticker"], ev)
+    return list(out.values())
+
+
 def run_backfill(start: date, end: date | None = None) -> int:
     cfg = sources()
     end = end or date.today()
@@ -116,15 +140,20 @@ def run_backfill(start: date, end: date | None = None) -> int:
 
     k = cfg["kalshi"]
     kc = kx.KalshiClient(client(k["max_requests_per_s"]), k["base_url"])
-    kd_events = kc.events(k["series"]["fed_decision"])
-    kl_events = kc.events(k["series"]["fed_ladder"])
+    kd_events = kalshi_events_in_range(kc, k["series"]["fed_decision"], start, end)
+    kl_events = kalshi_events_in_range(kc, k["series"]["fed_ladder"], start, end)
     kd = kalshi_daily_events(kc, k["series"]["fed_decision"], kd_events, start, end)
     kl = kalshi_daily_events(kc, k["series"]["fed_ladder"], kl_events, start, end)
 
     p = cfg["polymarket"]
     pc = pmk.PolymarketClient(client(p["max_requests_per_s"]), p["gamma_url"], p["clob_url"])
     title_re = re.compile(p["fed_event_title_regex"])
-    poly_events = [e for e in pc.search_events(p["fed_search_query"]) if title_re.match(e.get("title", ""))]
+    seen: dict[str, dict] = {}
+    for active in (True, False):   # closed events too, so past meetings can be scored
+        for e in pc.search_events(p["fed_search_query"], active_only=active):
+            if title_re.match(e.get("title", "")):
+                seen.setdefault(str(e.get("id") or e.get("slug")), e)
+    poly_events = list(seen.values())
     pd_ = polymarket_daily_events(pc, poly_events, start, end, p["history_chunk_days"])
 
     con = connect(repo_path(cfg["paths"]["db_path"]))
@@ -141,7 +170,7 @@ def run_backfill(start: date, end: date | None = None) -> int:
             if (d - last_day).days > 4:  # no recent close for this contract
                 break
             zq_day[ym] = closes[last_day]
-        if effr_upto and zq_day:
+        if effr_upto:  # days without futures still give prediction-market rows (for scoring)
             inp = Inputs(d, meetings, effr_upto, zq_day, kd.get(d, []), kl.get(d, []), pd_.get(d, []))
             out = compute(inp, cfg)
             for table, rs in out.rows.items():
