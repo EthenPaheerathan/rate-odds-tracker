@@ -1,1 +1,7 @@
-date,meeting_decision_date,cme_p_hold,cme_p_hike25,cme_p_cut25,notes
+# Hand-copied from the CME FedWatch website (cmegroup.com, "Probabilities" tab). One line per target range.
+# date = the day you copied it (same day as your `python -m rate_odds daily` run, after US markets close)
+# meeting = FOMC decision date. target_range = as CME shows it, e.g. 375-400. cme_pct = the % CME shows.
+# Example (delete the # to use):
+# 2026-12-08,2026-12-09,375-400,3.0
+# 2026-12-08,2026-12-09,400-425,97.0
+date,meeting,target_range,cme_pct

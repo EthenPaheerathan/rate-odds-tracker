@@ -7,7 +7,7 @@ decisions, and tracks that gap daily.
 This is a measurement and analysis tool only. It places no orders, uses no authenticated
 endpoints and produces no signals. Free, public data only.
 
-**Status:** Phase 1 (Fed) done; Phase 3 dashboard (Fed) added. Full method and findings come in Phase 4; see `CLAUDE.md`
+**Status:** Fed (Phase 1) and Bank of England (Phase 2) pipelines, plus the dashboard (Phase 3). Full method and findings come in Phase 4; see `CLAUDE.md`
 for the specification.
 
 ## Setup (Windows, PowerShell)
@@ -22,11 +22,13 @@ copy .env.example .env   # optional: FRED_API_KEY for the fallback
 ## Use
 
 ```powershell
-python scripts\probe_live.py                 # check the live APIs still look as expected
-python -m rate_odds daily                    # today's rows for every upcoming FOMC meeting
+python scripts\probe_live.py                 # check the live Fed-side APIs still look as expected
+python scripts\probe_boe.py                  # same for the Bank of England sources
+python -m rate_odds daily                    # today's rows for every upcoming Fed and BoE meeting
 python -m rate_odds backfill --start 2026-09-01
 powershell -ExecutionPolicy Bypass -File scripts\register_task.ps1   # daily 22:30, runs if missed
 streamlit run app\streamlit_app.py           # dashboard in your browser (Ctrl+C to stop)
+python scripts\check_fedwatch.py            # compare our Fed odds with CME FedWatch (see below)
 pytest
 ```
 
@@ -56,3 +58,29 @@ Kalshi, Polymarket and Yahoo data are under licence terms that forbid redistribu
 
 Sources: Federal Reserve Bank of New York (EFFR), Federal Reserve Board (FOMC calendar),
 Kalshi and Polymarket public market data, Yahoo Finance (ZQ, personal use).
+
+## What is measured (Bank of England)
+
+- **Rates side:** the BoE's daily OIS instantaneous forward curve, converted to an overnight rate,
+  averaged over the days between one MPC meeting and the next, minus the usual SONIA-Bank Rate
+  spread. That gives an expected Bank Rate after each meeting and the expected change at each one.
+- **Prediction-market side:** Polymarket's "Bank of England decision in <Month>?" buckets (Kalshi
+  too, if a BoE series turns up).
+- Caveat: the OIS curve is smoothed and dated the previous business day, so the nearest meeting is
+  the least reliable estimate.
+
+## Checking the Fed numbers against CME FedWatch
+
+CME's FedWatch tool uses the same method on the same futures, so it is the natural cross-check.
+It is checked by hand only (no scraping).
+
+1. Run `python -m rate_odds daily` in the evening, after US markets close.
+2. Open https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html. For the next
+   meeting and the one after, copy each target range and its probability into
+   `tests/manual_fedwatch.csv`, one line each (the file has an example at the top).
+3. Run `python scripts\check_fedwatch.py`. It prints PASS or FAIL per meeting.
+
+A match counts as OK when every range is within **3 percentage points** for the next meeting and
+**6pp** for the one after, and the expected upper bound is within **3bp**. Later meetings are shown
+for information only. Small differences are normal: CME uses its own settlement prices and
+EFFR assumptions, while we use Yahoo's closing prices, which can be delayed or stale.

@@ -28,28 +28,37 @@ def bucket_name(bp: float) -> str:
     return f"{'Hike' if bp > 0 else 'Cut'} {abs(bp)}"
 
 
-def latest_asof(con: sqlite3.Connection) -> str | None:
-    row = con.execute("SELECT MAX(asof_date) FROM rates_implied").fetchone()
+RATES_SOURCE = {"fed": "Fed funds futures", "boe": "OIS curve"}
+CB_NAMES = {"fed": "Federal Reserve", "boe": "Bank of England"}
+
+
+def latest_asof(con: sqlite3.Connection, cb: str = "fed") -> str | None:
+    row = con.execute("SELECT MAX(asof_date) FROM rates_implied WHERE cb = ?", (cb,)).fetchone()
     return row[0] if row else None
 
 
-def asof_dates(con: sqlite3.Connection) -> list[str]:
-    return [r[0] for r in con.execute("SELECT DISTINCT asof_date FROM rates_implied ORDER BY asof_date DESC")]
+def asof_dates(con: sqlite3.Connection, cb: str = "fed") -> list[str]:
+    return [r[0] for r in con.execute(
+        "SELECT DISTINCT asof_date FROM rates_implied WHERE cb = ? ORDER BY asof_date DESC", (cb,))]
+
+
+def available_cbs(con: sqlite3.Connection) -> list[str]:
+    return [r[0] for r in con.execute("SELECT DISTINCT cb FROM rates_implied ORDER BY cb DESC")]
 
 
 def _df(con: sqlite3.Connection, sql: str, params: tuple = ()) -> pd.DataFrame:
     return pd.read_sql_query(sql, con, params=params)
 
 
-def meeting_table(con: sqlite3.Connection, asof: str) -> pd.DataFrame:
+def meeting_table(con: sqlite3.Connection, asof: str, cb: str = "fed") -> pd.DataFrame:
     """One row per upcoming FOMC meeting: futures view, each venue's view, and the gap."""
     rates = _df(con, "SELECT meeting_id, rate_before, rate_after_exp, expected_delta_bp, p_buckets_json, rule_used "
-                     "FROM rates_implied WHERE asof_date = ? AND cb = 'fed'", (asof,))
+                     "FROM rates_implied WHERE asof_date = ? AND cb = ?", (asof, cb))
     pm = _df(con, "SELECT DISTINCT venue, meeting_id, expected_delta_bp, overround FROM pm_dist "
-                  "WHERE asof_date = ? AND cb = 'fed' AND expected_delta_bp IS NOT NULL", (asof,))
+                  "WHERE asof_date = ? AND cb = ? AND expected_delta_bp IS NOT NULL", (asof, cb))
     gaps = _df(con, "SELECT meeting_id, venue, gap_bp, quality, quality_notes FROM gaps "
-                    "WHERE asof_date = ? AND cb = 'fed'", (asof,))
-    meetings = _df(con, "SELECT meeting_id, decision_date FROM meetings WHERE cb = 'fed' AND status != 'no_decision'")
+                    "WHERE asof_date = ? AND cb = ?", (asof, cb))
+    meetings = _df(con, "SELECT meeting_id, decision_date FROM meetings WHERE cb = ? AND status != 'no_decision'", (cb,))
     ids = sorted(set(rates.meeting_id) | set(pm.meeting_id))
     out = []
     for mid in ids:
@@ -60,9 +69,9 @@ def meeting_table(con: sqlite3.Connection, asof: str) -> pd.DataFrame:
         if len(r):
             r = r.iloc[0]
             probs = json.loads(r.p_buckets_json)["per_meeting"]
-            row["Upper bound before"] = r.rate_before
-            row["Futures E[change] bp"] = r.expected_delta_bp
-            row["Futures odds"] = " / ".join(f"{bucket_name(float(k))} {v:.0%}" for k, v in
+            row["Rate before"] = r.rate_before
+            row["Rates E[change] bp"] = r.expected_delta_bp
+            row["Rates-market odds"] = " / ".join(f"{bucket_name(float(k))} {v:.0%}" for k, v in
                                              sorted(probs.items(), key=lambda kv: float(kv[0])))
         for venue in VENUE_NAMES:
             p = pm[(pm.venue == venue) & (pm.meeting_id == mid)]
@@ -76,14 +85,14 @@ def meeting_table(con: sqlite3.Connection, asof: str) -> pd.DataFrame:
     return pd.DataFrame(out)
 
 
-def bucket_probs(con: sqlite3.Connection, asof: str, meeting_id: str) -> pd.DataFrame:
+def bucket_probs(con: sqlite3.Connection, asof: str, meeting_id: str, cb: str = "fed") -> pd.DataFrame:
     """Probability of each outcome at one meeting, futures vs each prediction-market venue."""
     rows = []
     r = con.execute("SELECT p_buckets_json FROM rates_implied WHERE asof_date = ? AND meeting_id = ?",
                     (asof, meeting_id)).fetchone()
     if r:
         for k, v in json.loads(r[0])["per_meeting"].items():
-            rows.append({"Outcome bp": float(k), "Source": "Fed funds futures", "Probability": v})
+            rows.append({"Outcome bp": float(k), "Source": RATES_SOURCE.get(cb, "Rates market"), "Probability": v})
     for venue, bp, p in con.execute(
             "SELECT venue, bucket_bp, prob_norm FROM pm_dist WHERE asof_date = ? AND meeting_id = ? "
             "AND venue IN ('kalshi', 'polymarket')", (asof, meeting_id)):
@@ -95,11 +104,11 @@ def bucket_probs(con: sqlite3.Connection, asof: str, meeting_id: str) -> pd.Data
     return df.sort_values(["Outcome bp", "Source"])
 
 
-def gap_history(con: sqlite3.Connection, include_low: bool = False) -> pd.DataFrame:
+def gap_history(con: sqlite3.Connection, include_low: bool = False, cb: str = "fed") -> pd.DataFrame:
     sql = ("SELECT g.asof_date, g.meeting_id, g.venue, g.gap_bp, COALESCE(g.quality, 'ok') AS quality, "
            "g.quality_notes, m.decision_date FROM gaps g LEFT JOIN meetings m "
-           "ON m.cb = g.cb AND m.meeting_id = g.meeting_id WHERE g.cb = 'fed'")
-    df = _df(con, sql)
+           "ON m.cb = g.cb AND m.meeting_id = g.meeting_id WHERE g.cb = ?")
+    df = _df(con, sql, (cb,))
     if df.empty:
         return df
     if not include_low:

@@ -20,6 +20,7 @@ class Meeting:
     status: str
     source_url: str
     retrieved_on: str
+    effective_lag_days: int = 1
 
     @property
     def meeting_id(self) -> str:
@@ -31,10 +32,9 @@ class Meeting:
 
     @property
     def effective_date(self) -> date:
-        if self.cb == "fed":
-            return self.decision_date + timedelta(days=1)
-        # BoE rule still to be verified empirically (CLAUDE.md section 2); placeholder = same day.
-        return self.decision_date
+        # Fed: decision + 1 day. BoE: from meetings.yaml effective_lag_days (checked against IADB
+        # by pipeline_boe, which warns if the data disagrees).
+        return self.decision_date + timedelta(days=self.effective_lag_days)
 
 
 def load_meetings(cb: str, path: Path | None = None) -> list[Meeting]:
@@ -48,6 +48,7 @@ def load_meetings(cb: str, path: Path | None = None) -> list[Meeting]:
             status=m["status"],
             source_url=cfg["source_url"],
             retrieved_on=str(cfg["retrieved_on"]),
+            effective_lag_days=int(cfg.get("effective_lag_days", 1)),
         )
         for m in cfg["meetings"]
     ]

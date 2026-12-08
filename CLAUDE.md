@@ -154,3 +154,9 @@ Phase 5 — More CBs (ECB, BoJ, then BoC/RBA): PM-only first; add rates leg only
 - NY Fed `latest.json` returns `refRates[]` with `type: "EFFR"`, `percentRate`, `targetRateFrom`, `targetRateTo`.
 - Yahoo `ZQ{M}{YY}.CBT` daily closes available (ZQZ26 … ZQM27 checked). Yahoo sometimes repeats the previous day's volume.
 - From Anthropic's cloud sandbox these hosts are blocked; live runs must happen on Ethen's machine.
+
+## 11. Phase 2 (BoE) implementation notes (2026-12-07)
+- Code: fetch/boe_curve.py (zip -> OIS workbook -> short-end forward sheet; header row found by inspection; BoeLayoutError if not recognised), fetch/boe_iadb.py (CSV guard against HTML, Bank Rate change dates, empirical effective lag), derive/ois_path.py, pipeline_boe.py. `python -m rate_odds daily` runs Fed then BoE; one failing does not stop the other.
+- UNVERIFIED until `python scripts/probe_boe.py` runs on Ethen's machine (BoE hosts are blocked from the cloud sandbox): the workbook/sheet names and header layout, the IADB column names, the Polymarket BoE title format ("Bank of England decision in <Month>?"), and whether Kalshi lists a BoE series (kalshi.series.boe_decision is null until found).
+- BoE effective lag: meetings.yaml boe.effective_lag_days = 0 (same day) as a placeholder; pipeline_boe warns if IADB shows a different lag after a past decision.
+- BoE quality: the first upcoming MPC meeting's gap always carries a note that the OIS estimate is least reliable. No BoE backfill yet (the archive zip is large; add once the layout is verified).

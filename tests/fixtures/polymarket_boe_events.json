@@ -1,0 +1,105 @@
+[
+ {
+  "id": "boe-December",
+  "slug": "bank-of-england-decision-in-december-synthetic",
+  "title": "Bank of England decision in December?",
+  "endDate": "2026-12-17T12:00:00Z",
+  "description": "Synthetic.",
+  "markets": [
+   {
+    "id": "boe-December-0",
+    "conditionId": "0xboeDecember0",
+    "groupItemTitle": "50+ bps decrease",
+    "bestBid": 0.01,
+    "bestAsk": 0.02,
+    "lastTradePrice": 0.01,
+    "volumeNum": 500.0,
+    "closed": false
+   },
+   {
+    "id": "boe-December-1",
+    "conditionId": "0xboeDecember1",
+    "groupItemTitle": "25 bps decrease",
+    "bestBid": 0.3,
+    "bestAsk": 0.32,
+    "lastTradePrice": 0.31,
+    "volumeNum": 500.0,
+    "closed": false
+   },
+   {
+    "id": "boe-December-2",
+    "conditionId": "0xboeDecember2",
+    "groupItemTitle": "No change",
+    "bestBid": 0.66,
+    "bestAsk": 0.68,
+    "lastTradePrice": 0.67,
+    "volumeNum": 500.0,
+    "closed": false
+   },
+   {
+    "id": "boe-December-3",
+    "conditionId": "0xboeDecember3",
+    "groupItemTitle": "25 bps increase",
+    "bestBid": 0.005,
+    "bestAsk": 0.01,
+    "lastTradePrice": 0.01,
+    "volumeNum": 500.0,
+    "closed": false
+   }
+  ]
+ },
+ {
+  "id": "boe-February",
+  "slug": "bank-of-england-decision-in-february-synthetic",
+  "title": "Bank of England decision in February?",
+  "endDate": "2027-02-04T12:00:00Z",
+  "description": "Synthetic.",
+  "markets": [
+   {
+    "id": "boe-February-0",
+    "conditionId": "0xboeFebruary0",
+    "groupItemTitle": "50+ bps decrease",
+    "bestBid": 0.03,
+    "bestAsk": 0.04,
+    "lastTradePrice": 0.03,
+    "volumeNum": 500.0,
+    "closed": false
+   },
+   {
+    "id": "boe-February-1",
+    "conditionId": "0xboeFebruary1",
+    "groupItemTitle": "25 bps decrease",
+    "bestBid": 0.45,
+    "bestAsk": 0.47,
+    "lastTradePrice": 0.46,
+    "volumeNum": 500.0,
+    "closed": false
+   },
+   {
+    "id": "boe-February-2",
+    "conditionId": "0xboeFebruary2",
+    "groupItemTitle": "No change",
+    "bestBid": 0.49,
+    "bestAsk": 0.51,
+    "lastTradePrice": 0.5,
+    "volumeNum": 500.0,
+    "closed": false
+   },
+   {
+    "id": "boe-February-3",
+    "conditionId": "0xboeFebruary3",
+    "groupItemTitle": "25 bps increase",
+    "bestBid": 0.01,
+    "bestAsk": 0.02,
+    "lastTradePrice": 0.01,
+    "volumeNum": 500.0,
+    "closed": false
+   }
+  ]
+ },
+ {
+  "slug": "uk-inflation-synthetic",
+  "title": "UK inflation above 3%?",
+  "markets": []
+ }
+]
