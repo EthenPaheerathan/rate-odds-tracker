@@ -28,6 +28,7 @@ python -m rate_odds daily                    # today's rows for every upcoming F
 python -m rate_odds backfill --start 2026-09-01
 powershell -ExecutionPolicy Bypass -File scripts\register_task.ps1   # daily 22:30, runs if missed
 streamlit run app\streamlit_app.py           # dashboard in your browser (Ctrl+C to stop)
+python scripts\check_fedwatch.py            # compare our Fed odds with CME FedWatch (see below)
 pytest
 ```
 
@@ -67,3 +68,19 @@ Kalshi and Polymarket public market data, Yahoo Finance (ZQ, personal use).
   too, if a BoE series turns up).
 - Caveat: the OIS curve is smoothed and dated the previous business day, so the nearest meeting is
   the least reliable estimate.
+
+## Checking the Fed numbers against CME FedWatch
+
+CME's FedWatch tool uses the same method on the same futures, so it is the natural cross-check.
+It is checked by hand only (no scraping).
+
+1. Run `python -m rate_odds daily` in the evening, after US markets close.
+2. Open https://www.cmegroup.com/markets/interest-rates/cme-fedwatch-tool.html. For the next
+   meeting and the one after, copy each target range and its probability into
+   `tests/manual_fedwatch.csv`, one line each (the file has an example at the top).
+3. Run `python scripts\check_fedwatch.py`. It prints PASS or FAIL per meeting.
+
+A match counts as OK when every range is within **3 percentage points** for the next meeting and
+**6pp** for the one after, and the expected upper bound is within **3bp**. Later meetings are shown
+for information only. Small differences are normal: CME uses its own settlement prices and
+EFFR assumptions, while we use Yahoo's closing prices, which can be delayed or stale.
